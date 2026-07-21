@@ -1,5 +1,5 @@
 # slate-diff
 
-Compact patch summary. Use after Codex or Claude Code edits files and the user needs a fast handoff.
+Summarize an implemented patch for review. Use after files change to report behavior impact, exact validation, residual risk, and changed files without narrating the process.
 
 See [`SKILL.md`](SKILL.md) for behavior.

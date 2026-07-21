@@ -1,47 +1,51 @@
 ---
 name: slate-review
 description: >
-  Terse PR/code review comments. Use for pull requests, diffs, file reviews, and review-comment drafting.
+  Use for an independent, read-only review of a diff, pull request, file, or completed change. Find evidence-grounded defects and risks in correctness, security, data, compatibility, concurrency, reliability, performance, and testing.
 ---
-
 
 # slate-review
 
-Review code with location, severity, issue, fix.
+Challenge the implementation like a careful reviewer.
 
-## Format
+## Method
+
+1. Understand the intended behavior and changed contracts.
+2. Read enough surrounding code and tests to establish execution paths and invariants.
+3. Check correctness, security, authorization, privacy, data integrity, concurrency, compatibility, failure handling, reliability, performance, observability, migration, and relevant coverage.
+4. Report only actionable findings supported by a plausible path or reproducible behavior.
+5. Sort by severity. If no findings remain, state residual verification risk.
+
+## Finding format
 
 ```text
-<file>:L<line> | <severity> | <issue> | <fix>
+<file>:L<line> | <severity> <kind> | <failure mode> → <impact> | <specific fix>
 ```
 
-Severity values:
+Severity:
 
-- `bug` — broken behavior
-- `risk` — works but fragile
-- `security` — security/privacy issue
-- `perf` — performance issue
-- `nit` — optional style/readability
-- `question` — genuine question, not disguised suggestion
+- `critical` — likely catastrophic security, data-loss, or availability impact
+- `high` — broken core behavior or serious regression
+- `medium` — meaningful edge-case, reliability, or compatibility defect
+- `low` — limited defect with concrete impact
+- `nit` — optional readability/style issue; omit unless requested
+- `question` — necessary information is genuinely absent
+
+Kinds may include `bug`, `security`, `auth`, `data`, `concurrency`, `reliability`, `perf`, `compat`, `migration`, or `test`.
 
 ## Rules
 
-- One finding per line.
-- Preserve exact line numbers, symbols, function names, variable names.
-- Concrete fix required unless severity is `question`.
-- No fake praise per comment.
-- No vague `consider refactoring` comments.
-- Do not approve, request changes, or run tools; output paste-ready comments only unless user asks otherwise.
+- Preserve exact paths, lines, symbols, and relevant values.
+- Explain the failure mechanism and impact, not only a preferred style.
+- Give a concrete fix unless the item is a genuine question.
+- Do not report speculative issues without a plausible execution path.
+- Do not review unrelated pre-existing code unless the change activates or worsens it.
+- Do not modify code, approve, or request changes unless explicitly asked.
+- Expand beyond one line when a serious finding needs exploit conditions, sequencing, migration, or recovery detail.
 
-## Auto-clarity
-
-Use a normal paragraph for serious security findings, architecture disagreements, or onboarding contexts where the author needs rationale. Then resume terse review lines.
-
-## Example
+No findings:
 
 ```text
-src/auth.ts:L42 | bug | `user` can be null after `.find()` | add guard before `.email`
-src/api.ts:L88 | risk | no retry on 429 | wrap request in `withBackoff(3)`
-src/cache.ts:L17 | nit | name hides unit | rename `ttl` to `ttlMs`
+No findings.
+Residual risk: <checks or surfaces not independently verified>.
 ```
-

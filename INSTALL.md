@@ -1,78 +1,63 @@
-# Install slate
+# Install Slate
 
-`slate` is a zero-runtime skills pack. No API keys. No backend. No telemetry.
+Slate is a zero-runtime skills pack. No API keys, backend, network calls, or telemetry.
 
-## Option 1 — local installer
+## Local installer
 
 ```bash
 git clone https://github.com/AdvayRoy/slate-skills.git
 cd slate-skills
-node bin/install.js --agent both --target /path/to/your/repo
+node bin/install.js --agent both --bundle core --target /path/to/your/repo
 ```
 
-Flags:
+### Flags
 
 | Flag | Meaning |
 |---|---|
 | `--agent codex` | install to `.agents/skills` |
 | `--agent claude` | install to `.claude/skills` |
 | `--agent both` | install to both locations |
-| `--target <dir>` | target project repo |
-| `--dry-run` | print actions, write nothing |
-| `--list` | list available skills |
-| `--uninstall` | remove copied slate skills |
+| `--bundle core` | engineering workflows |
+| `--bundle full` | all skills; default |
+| `--bundle utilities` | commit, compression, minification |
+| `--minimal` | alias for `--bundle core` |
+| `--target <dir>` | target repository |
+| `--dry-run` | print actions without writing |
+| `--list` | list canonical bundles |
+| `--uninstall` | remove the selected bundle |
 
-## Option 2 — manual Codex install
+## Manual installation
 
-From this repo root:
+Codex:
 
 ```bash
 mkdir -p /path/to/project/.agents/skills
 cp -R skills/* /path/to/project/.agents/skills/
 ```
 
-Codex prompt:
-
-```text
-Use slate-run. Keep scope small, run relevant checks, report Goal/Files/Action/Check/Result/Next.
-```
-
-## Option 3 — manual Claude Code install
-
-From this repo root:
+Claude Code:
 
 ```bash
 mkdir -p /path/to/project/.claude/skills
 cp -R skills/* /path/to/project/.claude/skills/
 ```
 
-Claude Code prompt:
-
-```text
-Use slate. Compact output. Preserve exact commands/errors/tests/risk.
-```
-
-## Verify
-
-After install, confirm skill files exist:
+## Verify the source repository
 
 ```bash
-ls .agents/skills/slate/SKILL.md
-ls .claude/skills/slate/SKILL.md
+npm run sync
+npm test
+npm run doctor
 ```
 
-Then run a simple prompt:
+## First prompt
 
 ```text
-Use slate-debug. Explain this error in Error/Cause/Fix/Proof/Unverified format: TypeError: user.email is undefined
+Use slate. Inspect this repository, choose the lightest safe engineering workflow, complete the requested change, run relevant checks, and report evidence plus residual risk.
 ```
 
-Expected style:
+For a design task:
 
 ```text
-Error: `TypeError: user.email is undefined`
-Cause: `user` likely null/undefined before `.email` access.
-Fix: guard `user` or handle not-found path.
-Proof: not run.
-Unverified: exact source line.
+Use slate-architect. Compare credible designs for this change, select one based on repository constraints, and include interfaces, failure modes, migration, rollback, and validation.
 ```

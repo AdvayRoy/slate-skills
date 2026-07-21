@@ -1,5 +1,5 @@
 # slate-run
 
-Fast token-efficient execution loop for active repo work. Useful for Project X / AG Trade style workflows where agents must stay scoped, safe, and brief.
+Execute an in-scope repository change through implementation and validation with minimal narration. Use for fixes, features, refactors, maintenance, and iterative project work.
 
 See [`SKILL.md`](SKILL.md) for behavior.

@@ -2,34 +2,40 @@
 
 ## Mission
 
-`slate` makes Claude Code, Codex, and other coding agents produce compact engineering briefs with preserved technical and safety context.
+Slate makes coding agents work more like disciplined engineers and architects through repeatable investigation, planning, design, implementation, validation, review, and handoff workflows.
 
-## Repo structure
+## Core law
+
+Compress noise. Never compress risk.
+
+## Repository model
 
 ```text
-slate-skills/
-├── README.md
-├── INSTALL.md
-├── AGENTS.md / CLAUDE.md / GEMINI.md
-├── skills/                 # source of truth
-├── plugins/slate/skills/    # Claude plugin mirror
-├── .codex/skills/           # Codex mirror
-├── commands/                # slash-command prompt stubs
-├── bin/                     # local installer + sync script
-├── docs/                    # user docs
-├── tests/                   # no-network tests
-├── benchmarks/              # before/after examples
-└── evals/                   # eval prompts/plans
+skills/                  canonical skill behavior
+.codex/skills/           generated Codex mirror
+plugins/slate/skills/    generated plugin mirror
+agents/                  specialist role prompts
+commands/                slash-command stubs
+docs/                    product and engineering contracts
+evals/                   behavioral benchmarks
+bin/                     installer, sync, and doctor scripts
+tests/                   no-network consistency tests
 ```
 
-## Rule
+## Maintainer rules
 
-Do not make `slate` clever at the cost of safety. Preserve exact code, commands, errors, tests, and risk notes.
+- Edit canonical files in `skills/`, never mirrors directly.
+- Keep skills self-contained enough to work after local installation.
+- Use the lightest engineering depth appropriate to the task.
+- Preserve exact code, commands, errors, test outcomes, uncertainty, and risk notes.
+- Do not claim model intelligence improvements without controlled evidence.
 
 ## Before release
 
-1. Edit source skills in `skills/`.
-2. Run `node bin/sync.js`.
-3. Run tests.
-4. Update README if user-facing behavior changed.
-5. Update CHANGELOG.
+```bash
+npm run sync
+npm test
+npm run doctor
+```
+
+Update README, CHANGELOG, manifests, and evals when user-facing behavior changes.

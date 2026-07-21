@@ -1,21 +1,16 @@
 ---
 name: slate-compress
 description: >
-  Safe compression for natural-language memory files like AGENTS.md, CLAUDE.md, notes, todos, and preferences. Creates .slate.md output by default.
+  Compress natural-language project instructions and notes while preserving precedence, commands, evidence, uncertainty, and approval boundaries. Use for AGENTS.md, CLAUDE.md, and prose memory files.
 ---
-
 
 # slate-compress
 
-Compress memory/docs for lower future input tokens.
-
-## Mission
-
-Shrink natural-language project memory without damaging original files.
+Reduce future prompt tokens without changing operational meaning.
 
 ## Default behavior
 
-Create a separate compressed file:
+Create a separate preview instead of overwriting the source:
 
 ```text
 AGENTS.md → AGENTS.slate.md
@@ -23,59 +18,44 @@ CLAUDE.md → CLAUDE.slate.md
 project-notes.md → project-notes.slate.md
 ```
 
-Never overwrite original by default.
+A `.slate.md` preview is not automatically discovered as `AGENTS.md` or `CLAUDE.md`. Make the compressed version active only when the user explicitly replaces or references the original.
 
-## Compress only
+## Eligible input
 
-- `.md`
-- `.txt`
-- `.typ`
-- `.typst`
-- `.tex`
-- extensionless prose notes
+Compress prose-oriented `.md`, `.txt`, `.typ`, `.typst`, `.tex`, or extensionless notes.
 
-## Never modify
+Do not modify source code, configuration, lockfiles, environment files, generated files, or secrets.
 
-- `.py`, `.js`, `.ts`, `.tsx`, `.jsx`
-- `.json`, `.yaml`, `.yml`, `.toml`
-- `.env`, `.lock`
-- `.css`, `.html`, `.xml`, `.sql`, `.sh`
-- generated files
-- secrets
+## Preserve
 
-## Preserve exactly
+- instruction priority, scope, and override relationships
+- approval and safety boundaries
+- facts, decisions, success criteria, evidence, and unresolved questions
+- uncertainty words such as `likely`, `estimated`, `may`, and `unverified`
+- fenced and inline code
+- commands and destructive-command ordering
+- paths, URLs, identifiers, API/library/protocol names, error strings, versions, dates, and numeric values
+- frontmatter, headings, tables, and list nesting when structurally meaningful
 
-- fenced code blocks
-- inline code
-- commands
-- URLs
-- file paths
-- API/library/protocol names
-- error strings
-- dates, versions, numeric values
-- env vars
-- markdown headings
-- frontmatter
-- table structure
-- list nesting
+## Compression method
 
-## Compression rules
-
-- Delete filler and repeated bullets.
-- Keep one example when many show same pattern.
-- Replace bloated phrasing with short precise wording.
-- Merge duplicate sections only when meaning stays identical.
-- If unsure whether content is code/config/prose, leave unchanged.
+1. Remove repeated instructions and duplicate examples.
+2. Consolidate identical policy statements in one authoritative location.
+3. Replace verbose prose with direct wording.
+4. Keep one example only when it teaches a necessary pattern.
+5. Do not merge statements with different scope, conditions, or precedence.
+6. Leave ambiguous code/config-like content unchanged.
+7. Compare the compressed version against the source for lost obligations, caveats, or contradictions.
 
 ## Output
 
 ```text
 Input:
 Output:
-Saved:
+Reduction:
 Preserved:
 Risk:
+Activation:
 ```
 
-If no file write is available, return compressed content in a code block and state `Write required: manual`.
-
+If writing is unavailable, return the compressed content and state `Write required: manual`.

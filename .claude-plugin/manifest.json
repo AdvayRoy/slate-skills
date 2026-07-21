@@ -1,15 +1,19 @@
 {
   "name": "slate",
-  "version": "0.1.0",
-  "description": "Token-efficient skills for Claude Code. Less agent noise. More engineering signal.",
+  "version": "0.3.0",
+  "description": "Engineering workflows that make coding agents work more like disciplined engineers and architects.",
   "skills": [
     "plugins/slate/skills/slate",
-    "plugins/slate/skills/slate-minify",
+    "plugins/slate/skills/slate-investigate",
+    "plugins/slate/skills/slate-plan",
+    "plugins/slate/skills/slate-architect",
+    "plugins/slate/skills/slate-run",
     "plugins/slate/skills/slate-debug",
-    "plugins/slate/skills/slate-diff",
+    "plugins/slate/skills/slate-test",
     "plugins/slate/skills/slate-review",
+    "plugins/slate/skills/slate-diff",
     "plugins/slate/skills/slate-commit",
     "plugins/slate/skills/slate-compress",
-    "plugins/slate/skills/slate-run"
+    "plugins/slate/skills/slate-minify"
   ]
 }

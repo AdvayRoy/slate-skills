@@ -1,5 +1,5 @@
 # slate
 
-Main compact engineering mode. Use for Codex or Claude Code work when the user wants concise, structured, token-efficient output without losing technical substance.
+General engineering router and governor. Use it to select the lightest safe workflow across investigation, planning, architecture, implementation, debugging, testing, review, and handoff.
 
 See [`SKILL.md`](SKILL.md) for behavior.

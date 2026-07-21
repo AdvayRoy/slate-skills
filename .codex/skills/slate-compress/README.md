@@ -1,5 +1,5 @@
 # slate-compress
 
-Safe compression for natural-language memory files like AGENTS.md, CLAUDE.md, notes, todos, and preferences. Creates .slate.md output by default.
+Compress natural-language project instructions and notes while preserving precedence, commands, evidence, uncertainty, and approval boundaries. Use for AGENTS.md, CLAUDE.md, and prose memory files.
 
 See [`SKILL.md`](SKILL.md) for behavior.

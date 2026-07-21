@@ -1,16 +1,52 @@
 {
   "name": "slate-skills",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "skills": [
     "slate",
-    "slate-minify",
+    "slate-investigate",
+    "slate-plan",
+    "slate-architect",
+    "slate-run",
     "slate-debug",
-    "slate-diff",
+    "slate-test",
     "slate-review",
+    "slate-diff",
     "slate-commit",
     "slate-compress",
-    "slate-run"
+    "slate-minify"
   ],
+  "bundles": {
+    "core": [
+      "slate",
+      "slate-investigate",
+      "slate-plan",
+      "slate-architect",
+      "slate-run",
+      "slate-debug",
+      "slate-test",
+      "slate-review",
+      "slate-diff"
+    ],
+    "utilities": [
+      "slate-commit",
+      "slate-compress",
+      "slate-minify"
+    ],
+    "full": [
+      "slate",
+      "slate-investigate",
+      "slate-plan",
+      "slate-architect",
+      "slate-run",
+      "slate-debug",
+      "slate-test",
+      "slate-review",
+      "slate-diff",
+      "slate-commit",
+      "slate-compress",
+      "slate-minify"
+    ]
+  },
   "targets": [
     "codex:.agents/skills",
     "claude:.claude/skills"

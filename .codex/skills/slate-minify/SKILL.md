@@ -1,65 +1,36 @@
 ---
 name: slate-minify
 description: >
-  Sentence-level language minifier. Removes linguistic slack from agent output while preserving code, commands, errors, and safety context.
+  Rewrite supplied technical prose into fewer tokens without changing meaning. Use for wordy agent output; preserve facts, evidence, uncertainty, commands, identifiers, and safety context.
 ---
-
 
 # slate-minify
 
-Minify natural-language agent output like code minifiers shrink source.
+Perform semantic compression, not telegraphic damage.
 
-## Mission
+## Priority
 
-Cut linguistic slack without mutating technical meaning.
+Preserve:
 
-## Main rule
+1. facts, decisions, and required actions
+2. evidence, test outcomes, and error details
+3. uncertainty, estimates, conditions, and caveats
+4. ordering and approval boundaries
+5. readable grammar
 
-Delete words. Do not deform words.
+Remove repetition, filler, generic reassurance, redundant introductions, and optional background first.
 
-Good:
-```text
-the config file stores the API key
-→ config file stores API key
-```
+## Rules
 
-Bad:
-```text
-the → th
-because → bc
-configuration → cfg
-```
-
-## Remove
-
-- Articles when not needed: `a`, `an`, `the`
-- Filler: `just`, `really`, `basically`, `actually`, `simply`, `essentially`, `generally`
-- Pleasantries: `sure`, `certainly`, `of course`, `happy to`
-- Weak openings: `I think`, `it seems`, `it appears`, `it may be worth`
-- Bloated phrases: `in order to` → `to`, `make sure to` → `ensure`, `utilize` → `use`
-- Repeated explanations
-- Restating what code already shows
-
-## Preserve exactly
-
-- Code blocks
-- Inline code
-- Commands
-- File paths
-- URLs
-- API/library names
-- Error strings
-- Test results
-- Numbers, dates, versions
-- Env vars and secrets references
-- Security warnings
-- Destructive command order
+- Delete words only when the sentence retains the same meaning and confidence.
+- Do not mechanically remove articles when readability suffers.
+- Never remove or strengthen epistemic qualifiers such as `likely`, `may`, `estimated`, `appears`, or `unverified`.
+- Do not invent abbreviations or deform words.
+- Preserve exact code blocks, inline code, commands, paths, URLs, identifiers, API/library names, error strings, test outcomes, numbers, dates, versions, env vars, and secret references.
+- Preserve security warnings, destructive-command ordering, migration sequencing, and recovery steps.
+- Do not convert a recommendation into a requirement or an observation into a certainty.
+- If compression would create ambiguity, retain the original wording.
 
 ## Output
 
-Return only the minified version unless user asks for explanation.
-
-## Boundaries
-
-Never minify legal/security/destructive instructions into ambiguous fragments. Clarity beats savings.
-
+Return only the minified version unless the user asks for a comparison or explanation.

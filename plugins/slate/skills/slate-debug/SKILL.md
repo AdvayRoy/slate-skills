@@ -1,54 +1,43 @@
 ---
 name: slate-debug
 description: >
-  Compact debugging workflow. Use for failed tests, broken builds, runtime errors, crashes, dependency issues, and unexpected behavior.
+  Use for failed tests, builds, runtime errors, crashes, dependency failures, or unexpected behavior; diagnose and fix with minimal decisive evidence and verification.
 ---
-
 
 # slate-debug
 
-Debug in minimum useful tokens.
-
-## Mission
-
-Find root cause, patch minimal fix, prove result.
+Find the root cause, apply the smallest correct fix, and prove it.
 
 ## Workflow
 
-1. Read exact error.
-2. Extract shortest decisive error line.
-3. Inspect relevant file/function only.
-4. State one primary hypothesis.
-5. Patch smallest fix.
-6. Rerun failing command first.
-7. Report proof or remaining unknown.
+1. Capture the exact failing command, symptom, or error.
+2. Isolate the shortest decisive evidence.
+3. Inspect the relevant execution path and nearby contracts.
+4. Run the smallest discriminating check when the cause is not yet established.
+5. State the cause only when supported; otherwise state the leading hypothesis and missing evidence.
+6. Fix the root cause without unrelated refactoring or error suppression.
+7. Rerun the original failure, then the most relevant regression check.
+8. Stop when the result is proved or the remaining blocker is explicit.
 
 ## Output
 
+Omit empty fields.
+
 ```text
-Error:
+Observed:
 Cause:
+Leading hypothesis:
 Fix:
-Proof:
-Unverified:
+Verification:
+Remaining:
 ```
 
 ## Rules
 
-- No shotgun changes.
-- No unrelated refactors.
-- No suppressing errors to pass tests.
-- No full log dumps unless asked.
-- If cause is uncertain, say `Likely cause:` not `Cause:`.
-- If no test was run, `Proof:` must not claim success.
-
-## Example
-
-```text
-Error: `TypeError: user.email is undefined`
-Cause: `.find()` can return null.
-Fix: guard `user` before `.email`.
-Proof: `npm test auth.middleware.test.ts` passed.
-Unverified: full suite not run.
-```
-
+- Do not make shotgun changes or stack speculative fixes.
+- Do not convert warnings or failures into ignored output merely to pass checks.
+- Preserve exact error strings, commands, versions, paths, and relevant environment facts.
+- Use multiple hypotheses only when evidence cannot yet distinguish them; rank them and run a discriminating check.
+- `Verification` must name the command and outcome.
+- If no decisive check ran, use `Unverified:` and explain why.
+- Do not reveal chain-of-thought; report the evidence-to-conclusion link.

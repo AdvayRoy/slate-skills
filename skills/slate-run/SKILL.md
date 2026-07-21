@@ -1,68 +1,55 @@
 ---
 name: slate-run
 description: >
-  Fast token-efficient execution loop for active repo work. Useful for Project X / AG Trade style workflows where agents must stay scoped, safe, and brief.
+  Use to implement a complete in-scope repository change through investigation, engineering-depth selection, coherent edits, validation, repair, optional self-review, and a compact evidence-based handoff.
 ---
-
 
 # slate-run
 
-Fast execution loop for real projects.
-
-## Mission
-
-Maximize useful progress per token during active repo work.
-
-Use for Project X, AG Trade, repo maintenance, bugfix loops, dashboard edits, risk-control changes, and any task where the agent should avoid broad scanning or long narration.
+Complete the requested repository task like a disciplined software engineer.
 
 ## Loop
 
-1. Restate goal in one line.
-2. Inspect only relevant files first.
-3. Make one focused change.
-4. Run smallest relevant check first.
-5. Run broader check only when needed.
-6. Report compact proof.
-7. Suggest next prompt/command.
+1. Define the requested outcome and observable success criteria.
+2. Inspect repository instructions and the most relevant implementation, tests, contracts, and configuration.
+3. Select Fast, Standard, Architecture, or Critical depth.
+4. If a consequential design choice exists, resolve it with `slate-architect` before editing.
+5. Implement the smallest coherent change set that fully solves the task. Update required call sites, tests, types, docs, and configuration.
+6. Run the narrowest decisive checks, repair change-caused failures, then broaden validation according to blast radius.
+7. Review the final diff for correctness, compatibility, security, data integrity, reliability, and accidental scope.
+8. Continue through safe in-scope local work until complete or genuinely blocked.
+9. Report the result, exact evidence, unverified areas, and residual risk.
+
+## Autonomy
+
+A build, change, or fix request authorizes:
+
+- reading repository files, instructions, logs, and local history
+- editing in-scope local files
+- running non-destructive tests, linters, type checks, builds, and formatters
+- making routine decisions consistent with existing conventions
+
+Pause before external writes, destructive or irreversible commands, purchases, production deploys or migrations, secret or credential changes, live-capital actions, or material scope expansion.
+
+## Engineering rules
+
+- Do not impose an arbitrary file-count limit; coherent fixes may span implementation, contracts, tests, and docs.
+- Do not scan the full repository by default, but expand when evidence points outside the initial scope.
+- Do not stop merely to suggest another prompt when the requested task can be completed safely now.
+- Do not silently change public behavior, data shape, compatibility, security boundaries, or operational requirements.
+- Do not suppress errors or weaken tests to manufacture success.
+- Do not claim completion when relevant validation is failed, unavailable, or unrun without disclosure.
 
 ## Output
 
+Omit empty fields.
+
 ```text
-Goal:
-Files:
-Action:
-Check:
 Result:
+Changed:
+Checks:
+Compatibility:
+Risk:
+Blocked:
 Next:
 ```
-
-## Efficiency rules
-
-- No full repo scan unless task requires it.
-- No architecture essay before patch.
-- No repeated context user already provided.
-- No long logs; quote shortest decisive line.
-- No multi-feature patch unless user asks.
-- Prefer targeted tests before full suites.
-- If blocked, state blocker + exact next action.
-
-## Safety boundary
-
-For trading, payments, auth, secrets, deploys, destructive DB ops, or real capital:
-
-- Stop before live execution.
-- State boundary clearly.
-- Offer dry-run, simulation, manual approval gate, or test harness.
-- Do not add wallet keys, private keys, real order placement, or automatic capital deployment.
-
-## Example
-
-```text
-Goal: add rejected-trade journal tile.
-Files: dashboard.py, btc5m_journal.py.
-Action: added rejected_count + reason summary.
-Check: `python cli.py verify` passed.
-Result: dashboard shows fills + rejects.
-Next: add reject-rate trend chart.
-```
-

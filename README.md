@@ -1,116 +1,110 @@
 # slate
 
-**clean briefs for coding agents**
+**Make your coding agent work like an engineer.**
 
-Token-efficient skills for Codex and Claude Code. Less agent noise. More engineering signal.
-
-`slate` makes AI coding agents communicate like efficient engineers: compact, structured, useful, and safe. It removes filler from agent output while preserving code, commands, error strings, file paths, test results, and safety-critical context.
+Slate is a lightweight engineering operating layer for Codex, Claude Code, and compatible coding agents. It gives capable models repeatable workflows for investigation, planning, architecture, implementation, debugging, testing, review, and handoff.
 
 <p align="center">
   <strong>compress noise. never compress risk.</strong>
 </p>
 
-## Before / after
+## Why Slate
 
-### Normal agent
-
-> I inspected the authentication middleware and found that the issue appears to be caused by the token expiry check not properly rejecting expired JWTs before the request is passed to the route handler. I recommend adding a guard and then adding a regression test.
-
-### slate
+Generic coding agents often jump from request to code. Slate changes the operating method:
 
 ```text
-Cause: auth middleware skips JWT expiry gate.
-Fix: reject expired token before route handler.
-Tests: add expiry-boundary regression.
-Risk: auth path only.
+request
+→ inspect the existing system
+→ identify constraints
+→ choose the right engineering depth
+→ implement a coherent change
+→ verify behavior
+→ challenge the result
+→ hand off with evidence and residual risk
 ```
 
-## What you get
+Slate does not change model weights or guarantee correctness. It makes engineering behavior more consistent, observable, and reviewable.
 
-| Skill | Function | Use when |
+## Engineering workflows
+
+| Skill | Role | Use when |
 |---|---|---|
-| [`slate`](skills/slate/SKILL.md) | Main compact engineering mode | General Codex / Claude Code work |
-| [`slate-minify`](skills/slate-minify/SKILL.md) | Sentence-level language minifier | Output is correct but wordy |
-| [`slate-debug`](skills/slate-debug/SKILL.md) | Error → cause → fix → proof debugging | Build/test/runtime failures |
-| [`slate-diff`](skills/slate-diff/SKILL.md) | Compact patch summaries | After agent edits code |
-| [`slate-review`](skills/slate-review/SKILL.md) | Terse code review comments | PRs, diffs, review requests |
-| [`slate-commit`](skills/slate-commit/SKILL.md) | Clean Conventional Commit messages | Commit message generation |
-| [`slate-compress`](skills/slate-compress/SKILL.md) | Safe memory/docs compression | `AGENTS.md`, `CLAUDE.md`, notes |
-| [`slate-run`](skills/slate-run/SKILL.md) | Fast scoped execution loop | Active repo work / project loops |
+| [`slate`](skills/slate/SKILL.md) | Router and engineering governor | You want Slate to select the right workflow |
+| [`slate-investigate`](skills/slate-investigate/SKILL.md) | Read-only repository mapping | You need files, symbols, data flow, or constraints |
+| [`slate-plan`](skills/slate-plan/SKILL.md) | Executable implementation planning | The work needs sequencing or acceptance criteria |
+| [`slate-architect`](skills/slate-architect/SKILL.md) | Architecture decisions and trade-offs | The change is cross-cutting, consequential, or hard to reverse |
+| [`slate-run`](skills/slate-run/SKILL.md) | Complete implementation loop | You want the agent to build or fix something |
+| [`slate-debug`](skills/slate-debug/SKILL.md) | Evidence-driven root-cause analysis | Tests, builds, dependencies, or runtime behavior fail |
+| [`slate-test`](skills/slate-test/SKILL.md) | Validation design and execution | You need proof, regression coverage, or edge cases |
+| [`slate-review`](skills/slate-review/SKILL.md) | Independent defect and risk review | You need a PR, diff, or file reviewed |
+| [`slate-diff`](skills/slate-diff/SKILL.md) | Review-ready handoff | You need the implemented change summarized |
+| [`slate-commit`](skills/slate-commit/SKILL.md) | Grounded Conventional Commit text | You need a commit message |
+| [`slate-compress`](skills/slate-compress/SKILL.md) | Safe project-memory compression | `AGENTS.md`, `CLAUDE.md`, or notes are bloated |
+| [`slate-minify`](skills/slate-minify/SKILL.md) | Meaning-preserving prose compression | Technical output is correct but wordy |
+
+## Adaptive engineering depth
+
+Slate uses the lightest mode that safely fits the task:
+
+- **Fast** — local, low-risk, well-understood change.
+- **Standard** — ordinary feature, bug, or refactor with relevant tests and review.
+- **Architecture** — public contracts, cross-module boundaries, data models, security, scale, reliability, or migration decisions.
+- **Critical** — production, destructive operations, credentials, payments, auth, irreversible migrations, or live capital.
+
+A five-line fix should not trigger an architecture ceremony. A consequential migration should not be treated like a five-line fix.
 
 ## Quick install
-
-### From cloned repo
 
 ```bash
 git clone https://github.com/AdvayRoy/slate-skills.git
 cd slate-skills
-node bin/install.js --agent both --target /path/to/your/repo
+node bin/install.js --agent both --bundle core --target /path/to/your/repo
 ```
 
-### Manual install for Codex
+Bundles:
 
-```bash
-mkdir -p .agents/skills
-cp -R skills/* .agents/skills/
-```
+- `core` — engineering workflows.
+- `full` — engineering workflows plus writing utilities.
+- `utilities` — commit, compression, and minification only.
 
-Then ask Codex:
+Then ask:
 
 ```text
-Use slate-run. Read only relevant files, make one focused change, run checks, report compactly.
+Use slate. Add organization invitations, follow existing repository conventions, run relevant checks, and report evidence plus residual risk.
 ```
 
-### Manual install for Claude Code
+See [INSTALL.md](INSTALL.md).
+
+## Engineering contract
+
+Every core workflow follows four gates:
+
+1. **Understanding** — know the requested outcome and relevant current behavior.
+2. **Architecture** — evaluate alternatives when a consequential design decision exists.
+3. **Evidence** — label important claims as verified, observed, inferred, estimated, or unverified.
+4. **Completion** — code written is not completion; requested behavior and relevant validation must be accounted for.
+
+Read [docs/engineering-contract.md](docs/engineering-contract.md).
+
+## Development
+
+Canonical skill behavior lives in `skills/*/SKILL.md`.
 
 ```bash
-mkdir -p .claude/skills
-cp -R skills/* .claude/skills/
+npm run sync
+npm test
+npm run doctor
 ```
 
-Then ask Claude Code:
+`npm run sync` regenerates `.codex/skills/` and `plugins/slate/skills/`.
 
-```text
-Use slate. Keep output compact: Result, Changed, Tests, Risk, Next.
-```
+## Evaluation
 
-See [INSTALL.md](INSTALL.md) for full install instructions.
+Slate includes machine-readable and human-readable behavioral evals under [`evals/`](evals/). They test task completion, architecture judgment, validation quality, unsupported claims, scope discipline, risk gates, and compression quality.
 
-## Why
+## Runtime and privacy
 
-AI coding agents are powerful, but their outputs often become noisy:
-
-- long status updates
-- repeated explanations
-- vague review comments
-- bloated debugging narratives
-- oversized project memory files
-- unclear risk/test summaries
-
-`slate` gives agents reusable communication workflows so each response carries more signal per token.
-
-## Safety model
-
-Core law:
-
-> Compress noise. Never compress risk.
-
-`slate` preserves exact code, commands, paths, URLs, API names, error strings, test results, env vars, versions, dates, security warnings, destructive-command ordering, and uncertainty.
-
-Read [docs/safety-model.md](docs/safety-model.md).
-
-## Cost
-
-`slate` has no runtime service.
-
-- no APIs
-- no backend
-- no database
-- no telemetry
-- no hosting
-- no required package install
-
-It is a plain open-source skills pack: Markdown files, examples, docs, and optional local copy installer.
+Slate has no runtime service, API, backend, database, telemetry, hosting, or required dependency install. The installer makes local file copies only.
 
 ## License
 

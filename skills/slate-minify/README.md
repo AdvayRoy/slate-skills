@@ -1,5 +1,5 @@
 # slate-minify
 
-Sentence-level language minifier. Removes linguistic slack from agent output while preserving code, commands, errors, and safety context.
+Rewrite supplied technical prose into fewer tokens without changing meaning. Use for wordy agent output; preserve facts, evidence, uncertainty, commands, identifiers, and safety context.
 
 See [`SKILL.md`](SKILL.md) for behavior.
