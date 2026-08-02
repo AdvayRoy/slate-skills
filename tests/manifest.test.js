@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { repoRoot } from '../bin/lib.js';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = repoRoot(import.meta.url);
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'skills-lock.json'), 'utf8'));
 let ok = true;
 for (const skill of lock.skills) {
