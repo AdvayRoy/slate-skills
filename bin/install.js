@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { repoRoot, skillsDir, listSkillNames, copyDir, removeDir } from './lib.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '..');
-const skillsRoot = path.join(repoRoot, 'skills');
+const root = repoRoot(import.meta.url);
+const skillsRoot = skillsDir(root);
 const args = process.argv.slice(2);
 
 function arg(name, fallback=null) {
@@ -17,19 +15,9 @@ function usage() {
   console.log(`slate-skills installer\n\nUsage:\n  node bin/install.js --agent codex|claude|both --target /path/to/repo\n\nFlags:\n  --agent <name>   codex, claude, both (default: both)\n  --target <dir>   target repo (default: cwd)\n  --dry-run        print actions, write nothing\n  --list           list skills\n  --uninstall      remove slate skills from target\n`);
 }
 function listSkills() {
-  for (const name of fs.readdirSync(skillsRoot).filter(n => fs.statSync(path.join(skillsRoot, n)).isDirectory()).sort()) {
+  for (const name of listSkillNames(skillsRoot)) {
     console.log(name);
   }
-}
-function copyDir(src, dest, dryRun) {
-  if (dryRun) { console.log(`[dry-run] copy ${src} -> ${dest}`); return; }
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(src, dest, { recursive: true });
-}
-function removeDir(dest, dryRun) {
-  if (dryRun) { console.log(`[dry-run] remove ${dest}`); return; }
-  fs.rmSync(dest, { recursive: true, force: true });
 }
 
 if (has('--help') || has('-h')) { usage(); process.exit(0); }
@@ -46,12 +34,19 @@ const targets = [];
 if (agent === 'codex' || agent === 'both') targets.push(path.join(target, '.agents', 'skills'));
 if (agent === 'claude' || agent === 'both') targets.push(path.join(target, '.claude', 'skills'));
 
-const skillNames = fs.readdirSync(skillsRoot).filter(n => fs.statSync(path.join(skillsRoot, n)).isDirectory()).sort();
+const skillNames = listSkillNames(skillsRoot);
 for (const outRoot of targets) {
   for (const skill of skillNames) {
     const dest = path.join(outRoot, skill);
-    if (uninstall) removeDir(dest, dryRun);
-    else copyDir(path.join(skillsRoot, skill), dest, dryRun);
+    const src = path.join(skillsRoot, skill);
+    if (uninstall) {
+      if (dryRun) console.log(`[dry-run] remove ${dest}`);
+      else removeDir(dest);
+    } else if (dryRun) {
+      console.log(`[dry-run] copy ${src} -> ${dest}`);
+    } else {
+      copyDir(src, dest);
+    }
   }
 }
 

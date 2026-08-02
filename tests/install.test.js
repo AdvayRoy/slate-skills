@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { repoRoot } from '../bin/lib.js';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = repoRoot(import.meta.url);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'slate-install-'));
 execFileSync('node', [path.join(root, 'bin/install.js'), '--agent', 'both', '--target', tmp], { stdio: 'inherit' });
 for (const target of ['.agents/skills', '.claude/skills']) {
