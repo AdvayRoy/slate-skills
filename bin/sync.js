@@ -11,14 +11,35 @@ const mirrors = [
   path.join(root, 'plugins', 'slate', 'skills')
 ];
 
+function fail(message) {
+  console.error(`slate sync: ${message}`);
+  process.exit(1);
+}
+
+let entries;
+try {
+  entries = fs.readdirSync(skillsRoot, { withFileTypes: true });
+} catch (err) {
+  fail(`cannot read skills directory ${skillsRoot}: ${err.message}`);
+}
+const skillNames = entries.filter(e => e.isDirectory()).map(e => e.name).sort();
+if (skillNames.length === 0) fail(`no skills found in ${skillsRoot}`);
+
 for (const mirror of mirrors) {
-  fs.mkdirSync(mirror, { recursive: true });
-  for (const name of fs.readdirSync(skillsRoot)) {
+  try {
+    fs.mkdirSync(mirror, { recursive: true });
+  } catch (err) {
+    fail(`cannot create mirror ${path.relative(root, mirror)}: ${err.message}`);
+  }
+  for (const name of skillNames) {
     const src = path.join(skillsRoot, name);
-    if (!fs.statSync(src).isDirectory()) continue;
     const dest = path.join(mirror, name);
-    fs.rmSync(dest, { recursive: true, force: true });
-    fs.cpSync(src, dest, { recursive: true });
+    try {
+      fs.rmSync(dest, { recursive: true, force: true });
+      fs.cpSync(src, dest, { recursive: true });
+    } catch (err) {
+      fail(`cannot sync ${name} -> ${path.relative(root, dest)}: ${err.message}`);
+    }
     console.log(`synced ${name} -> ${path.relative(root, dest)}`);
   }
 }

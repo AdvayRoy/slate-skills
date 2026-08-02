@@ -12,4 +12,5 @@ for (const target of ['.agents/skills', '.claude/skills']) {
 }
 execFileSync('node', [path.join(root, 'bin/install.js'), '--agent', 'both', '--target', tmp, '--uninstall'], { stdio: 'inherit' });
 if (fs.existsSync(path.join(tmp, '.agents/skills/slate'))) throw new Error('uninstall failed');
+fs.rmSync(tmp, { recursive: true, force: true });
 console.log('install ok');
