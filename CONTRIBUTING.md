@@ -27,9 +27,10 @@ Mirrors in `plugins/slate/skills/` and `.codex/skills/` are distribution copies.
 Run:
 
 ```bash
-node tests/install.test.js
-node tests/manifest.test.js
+npm test
 ```
+
+Covers installer end-to-end (`tests/install.test.js`), installer CLI flags (`tests/install.cli.test.js`), mirror sync (`tests/sync.test.js`), and the skill manifest (`tests/manifest.test.js`).
 
 ## Commit style
 

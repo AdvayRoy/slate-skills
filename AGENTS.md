@@ -27,8 +27,7 @@ Use `node bin/sync.js` after changing `skills/`.
 ## Development checks
 
 ```bash
-node tests/install.test.js
-node tests/manifest.test.js
+npm test
 ```
 
 ## Style
