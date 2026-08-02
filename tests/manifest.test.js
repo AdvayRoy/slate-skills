@@ -2,7 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname);
-const lock = JSON.parse(fs.readFileSync(path.join(root, 'skills-lock.json'), 'utf8'));
+const lockPath = path.join(root, 'skills-lock.json');
+let lock;
+try {
+  lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+} catch (err) {
+  console.error(`cannot read manifest ${lockPath}: ${err.message}`);
+  process.exit(1);
+}
+if (!Array.isArray(lock.skills) || lock.skills.length === 0) {
+  console.error(`manifest ${lockPath} has no skills array`);
+  process.exit(1);
+}
 let ok = true;
 for (const skill of lock.skills) {
   const file = path.join(root, 'skills', skill, 'SKILL.md');
@@ -11,7 +22,14 @@ for (const skill of lock.skills) {
     ok = false;
     continue;
   }
-  const text = fs.readFileSync(file, 'utf8');
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    console.error(`cannot read ${file}: ${err.message}`);
+    ok = false;
+    continue;
+  }
   if (!text.startsWith('---')) {
     console.error(`missing frontmatter: ${skill}`);
     ok = false;

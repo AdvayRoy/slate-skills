@@ -29,6 +29,7 @@ Use `node bin/sync.js` after changing `skills/`.
 ```bash
 node tests/install.test.js
 node tests/manifest.test.js
+node tests/cli-errors.test.js
 ```
 
 ## Style
