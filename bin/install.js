@@ -8,18 +8,35 @@ const repoRoot = path.resolve(__dirname, '..');
 const skillsRoot = path.join(repoRoot, 'skills');
 const args = process.argv.slice(2);
 
+const SKILL_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
+
 function arg(name, fallback=null) {
   const i = args.indexOf(name);
-  return i === -1 ? fallback : args[i + 1] ?? true;
+  if (i === -1) return fallback;
+  const value = args[i + 1];
+  if (value === undefined || value.startsWith('-')) throw new Error(`${name} requires a value.`);
+  return value;
 }
 function has(name) { return args.includes(name); }
+function skillDirs() {
+  return fs.readdirSync(skillsRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .filter(name => SKILL_NAME.test(name) && name !== '.' && name !== '..')
+    .sort();
+}
+function resolveDest(outRoot, skill) {
+  const dest = path.resolve(outRoot, skill);
+  if (dest !== path.join(outRoot, skill) || path.dirname(dest) !== outRoot) {
+    throw new Error(`Refusing to write outside ${outRoot}: ${dest}`);
+  }
+  return dest;
+}
 function usage() {
   console.log(`slate-skills installer\n\nUsage:\n  node bin/install.js --agent codex|claude|both --target /path/to/repo\n\nFlags:\n  --agent <name>   codex, claude, both (default: both)\n  --target <dir>   target repo (default: cwd)\n  --dry-run        print actions, write nothing\n  --list           list skills\n  --uninstall      remove slate skills from target\n`);
 }
 function listSkills() {
-  for (const name of fs.readdirSync(skillsRoot).filter(n => fs.statSync(path.join(skillsRoot, n)).isDirectory()).sort()) {
-    console.log(name);
-  }
+  for (const name of skillDirs()) console.log(name);
 }
 function copyDir(src, dest, dryRun) {
   if (dryRun) { console.log(`[dry-run] copy ${src} -> ${dest}`); return; }
@@ -41,15 +58,19 @@ const dryRun = has('--dry-run');
 const uninstall = has('--uninstall');
 const valid = new Set(['codex', 'claude', 'both']);
 if (!valid.has(agent)) throw new Error(`Invalid --agent ${agent}. Use codex, claude, or both.`);
+if (!fs.existsSync(target) || !fs.statSync(target).isDirectory()) {
+  throw new Error(`Invalid --target ${target}. Directory does not exist.`);
+}
+if (target === path.parse(target).root) throw new Error('Refusing to install into filesystem root.');
 
 const targets = [];
 if (agent === 'codex' || agent === 'both') targets.push(path.join(target, '.agents', 'skills'));
 if (agent === 'claude' || agent === 'both') targets.push(path.join(target, '.claude', 'skills'));
 
-const skillNames = fs.readdirSync(skillsRoot).filter(n => fs.statSync(path.join(skillsRoot, n)).isDirectory()).sort();
+const skillNames = skillDirs();
 for (const outRoot of targets) {
   for (const skill of skillNames) {
-    const dest = path.join(outRoot, skill);
+    const dest = resolveDest(outRoot, skill);
     if (uninstall) removeDir(dest, dryRun);
     else copyDir(path.join(skillsRoot, skill), dest, dryRun);
   }

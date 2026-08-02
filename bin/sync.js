@@ -11,12 +11,16 @@ const mirrors = [
   path.join(root, 'plugins', 'slate', 'skills')
 ];
 
+const SKILL_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
+
 for (const mirror of mirrors) {
   fs.mkdirSync(mirror, { recursive: true });
-  for (const name of fs.readdirSync(skillsRoot)) {
+  for (const entry of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
+    const name = entry.name;
+    if (!entry.isDirectory() || !SKILL_NAME.test(name)) continue;
     const src = path.join(skillsRoot, name);
-    if (!fs.statSync(src).isDirectory()) continue;
     const dest = path.join(mirror, name);
+    if (path.dirname(path.resolve(dest)) !== mirror) throw new Error(`Refusing to write outside ${mirror}: ${dest}`);
     fs.rmSync(dest, { recursive: true, force: true });
     fs.cpSync(src, dest, { recursive: true });
     console.log(`synced ${name} -> ${path.relative(root, dest)}`);
